@@ -82,6 +82,12 @@ public class ScimTargetProviderFactory implements UserStorageProviderFactory<Sci
      */
     public static final String CFG_GROUP_DISPLAY_NAME_ATTRIBUTE = "groupDisplayNameAttribute";
 
+    /**
+     * When true, a synced SCIM group also holds the members of the Keycloak group's subgroups
+     * (effective membership). Default false: direct members only.
+     */
+    public static final String CFG_SYNC_GROUPS_SUBGROUPS = "syncGroupsIncludeSubgroups";
+
     private static ProviderConfigProperty list(String help, String name, List<String> options, String def, boolean required) {
         ProviderConfigProperty p = new ProviderConfigProperty();
         p.setType(ProviderConfigProperty.LIST_TYPE);
@@ -149,7 +155,13 @@ public class ScimTargetProviderFactory implements UserStorageProviderFactory<Sci
             "Optional group attribute whose value is sent as the SCIM displayName of a group, on create and on "
             + "rename (e.g. 'displayName' holding 'Staff Board' for group 'board'). Groups without a value use "
             + "their Keycloak name. The Group Create Template's {name} stays the Keycloak name.",
-            false, "Group Display Name Attribute")
+            false, "Group Display Name Attribute"),
+
+        prop(ProviderConfigProperty.BOOLEAN_TYPE, CFG_SYNC_GROUPS_SUBGROUPS,
+            "A synced group also holds the members of its subgroups: joining /staff/board adds the user to the "
+            + "SCIM groups of board and of staff (if both are synced). Leaving removes the user from a group only "
+            + "if they are no longer in it or below it. Default off: direct members only.",
+            false, "Sync Groups: Include Subgroup Members")
     );
 
     @Override
@@ -318,6 +330,11 @@ public class ScimTargetProviderFactory implements UserStorageProviderFactory<Sci
     private static EmailSettings emailSettingsOrThrow(ComponentModel m) {
         return EmailSettings.fromConfig(get(m, CFG_EMAIL_SYNC, null), get(m, CFG_EMAIL_TYPE, null),
                 get(m, CFG_EMAIL_PRIMARY, null));
+    }
+
+    /** True if synced groups also hold the members of their subgroups. */
+    public static boolean syncGroupsIncludeSubgroups(ComponentModel m) {
+        return "true".equalsIgnoreCase(get(m, CFG_SYNC_GROUPS_SUBGROUPS, "false"));
     }
 
     /** True if the target counts subgroup members as members of the filter group. */

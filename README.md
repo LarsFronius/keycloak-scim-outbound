@@ -80,6 +80,7 @@ Once deployed:
 | **Sync Groups Filter**      | Comma-separated list of group names to sync (e.g. `admins,developers`). Leave blank to sync **all** groups. Names are validated against the realm on save. Only used when *Sync Groups* is enabled. | ❌        |
 | **Group Create Template**   | Optional JSON object added to every group created in SCIM, for targets that need more than `displayName` (e.g. Google Cloud Identity requires a group email). See [Group Create Template](#group-create-template). | ❌        |
 | **Group Display Name Attribute** | Optional group attribute whose value is sent as the SCIM `displayName` of a group, on create and on rename (e.g. `displayName` holding `Staff Board` for group `board`). Groups without a value use their Keycloak name. The template's `{name}` stays the Keycloak name. | ❌        |
+| **Sync Groups: Include Subgroup Members** | A synced group also holds the members of its subgroups: joining `/staff/board` adds the user to the SCIM groups of `board` and of `staff` (if both are synced). Leaving removes the user from a group only if they are no longer in it or below it. Default off: direct members only. | ❌        |
 
 ---
 
